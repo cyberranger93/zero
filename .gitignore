@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+receipts/*.png
+receipts/*.jpg
+receipts/*.pdf
+.zero_pr.md

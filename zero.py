@@ -100,6 +100,30 @@ def gh_search_bounties() -> list[dict]:
                 pass
     return results
 
+def issuehunt_bounties() -> list[dict]:
+    try:
+        r = requests.get(
+            "https://issuehunt.io/api/v1/issues?state=open&sort=funded&limit=30",
+            timeout=15, headers={"Accept": "application/json"}
+        )
+        if r.status_code == 200:
+            data = r.json()
+            items = data.get("data", data) if isinstance(data, dict) else data
+            normalized = []
+            for b in (items if isinstance(items, list) else []):
+                repo = b.get("repo_full_name", "")
+                normalized.append({
+                    "title": b.get("title", ""),
+                    "body": b.get("body", ""),
+                    "number": b.get("number", 0),
+                    "repository": {"nameWithOwner": repo},
+                    "_usd": int(b.get("funded_sum", 0)),
+                })
+            return normalized
+    except Exception:
+        pass
+    return []
+
 def algora_bounties() -> list[dict]:
     try:
         r = requests.get(
@@ -467,6 +491,7 @@ def main():
         candidates = []
         candidates.extend(gh_search_bounties())
         candidates.extend(algora_bounties())
+        candidates.extend(issuehunt_bounties())
 
         # Deduplicate by repo+num
         seen = set()
